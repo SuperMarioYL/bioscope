@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="760" viewBox="0 0 720 760" role="img" aria-labelledby="t d" data-palette="9ee656-6ae76e-ecf6ac-4059ee718fab">
+  <title id="t">BioScope — ethics approval to per-action scope</title>
+  <desc id="d">Neon particle hero: ethics approval and protocol compile into a scope contract that gates bioinformatics tool calls and records a hash chain.</desc>
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="42%" r="78%">
+      <stop offset="0%" stop-color="#070c0d"/>
+      <stop offset="100%" stop-color="#0f1713"/>
+    </radialGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9ee656"/>
+      <stop offset="55%" stop-color="#6ae76e"/>
+      <stop offset="100%" stop-color="#ecf6ac"/>
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9ee656"/>
+      <stop offset="100%" stop-color="#6ae76e"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#283c1d" stroke-width="1" opacity=".38"/>
+    </pattern>
+    <filter id="glow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#a4b9a8"/>
+    </marker>
+    <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9ee656"/>
+    </marker>
+  </defs>
+  <style>
+    .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;Noto Sans SC&quot;, sans-serif; fill: #fbfdee; }
+    .mono { font-family: ui-monospace, &quot;SF Mono&quot;, Menlo, Consolas, monospace; fill: #fbfdee; }
+    .muted { fill: #a4b9a8; }
+    .box { fill: #101717; stroke: #283c1d; stroke-width: 1.5; }
+    .box-accent { fill: #101717; stroke: #9ee656; stroke-width: 2; }
+    .panel { fill: #0f1713; stroke: #283c1d; stroke-width: 1.4; }
+    .pill { fill: #101717; stroke: #283c1d; stroke-width: 1.2; }
+    .flow { stroke: #283c1d; stroke-width: 2; fill: none; }
+    .flow-accent { stroke: url(#lineGrad); stroke-width: 2.6; fill: none; }
+    .pulse { stroke: #9ee656; stroke-width: 2.2; fill: none; stroke-dasharray: 8 16; animation: dash 2.8s linear infinite; }
+    .pulse-slow { stroke: #6ae76e; stroke-width: 2; fill: none; stroke-dasharray: 6 18; animation: dash 4.4s linear infinite; }
+    .orbit { fill: none; stroke: #283c1d; stroke-width: 1.5; stroke-dasharray: 5 10; }
+    .orbit-pulse { fill: none; stroke: #9ee656; stroke-width: 2; stroke-dasharray: 10 26; animation: dash 5.5s linear infinite; opacity: .85; }
+    .float { animation: float 6s ease-in-out infinite; }
+    .float2 { animation: float 7s ease-in-out infinite 1.2s; }
+    .drift { animation: drift 8s ease-in-out infinite; }
+    .drift2 { animation: drift 10s ease-in-out infinite 1.8s; }
+    .glow { filter: url(#glow); }
+    @keyframes dash { to { stroke-dashoffset: -48; } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes drift { 0%, 100% { opacity: .25; transform: translateX(0); } 50% { opacity: .85; transform: translateX(14px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <rect width="720" height="760" fill="url(#bgGrad)"/>
+  <rect width="720" height="760" fill="url(#grid)"/>
+<circle cx="627.5" cy="470.0" r="1.8" fill="#9ee656" opacity=".62" class="drift"/>
+<circle cx="625.3" cy="510.4" r="2.8" fill="#6ae76e" opacity=".62" class="drift2"/>
+<circle cx="590.2" cy="534.4" r="3.8" fill="#ecf6ac" opacity=".62" class="drift"/>
+<circle cx="529.8" cy="517.5" r="1.8" fill="#9ee656" opacity=".62" class="drift2"/>
+<circle cx="466.5" cy="461.2" r="2.8" fill="#6ae76e" opacity=".62" class="drift"/>
+<circle cx="428.9" cy="397.6" r="3.8" fill="#ecf6ac" opacity=".62" class="drift2"/>
+<circle cx="439.4" cy="371.4" r="1.8" fill="#9ee656" opacity=".62" class="drift"/>
+<circle cx="503.0" cy="408.8" r="2.8" fill="#6ae76e" opacity=".62" class="drift2"/>
+<circle cx="601.5" cy="495.0" r="3.8" fill="#ecf6ac" opacity=".62" class="drift"/>
+<circle cx="699.0" cy="578.1" r="1.8" fill="#9ee656" opacity=".62" class="drift2"/>
+<circle cx="648.7" cy="421.7" r="1.8" fill="#9ee656" opacity=".62" class="drift"/>
+<circle cx="544.5" cy="422.4" r="2.8" fill="#6ae76e" opacity=".62" class="drift2"/>
+<circle cx="494.9" cy="412.9" r="3.8" fill="#ecf6ac" opacity=".62" class="drift"/>
+<circle cx="459.5" cy="443.7" r="1.8" fill="#9ee656" opacity=".62" class="drift2"/>
+<circle cx="459.7" cy="502.9" r="2.8" fill="#6ae76e" opacity=".62" class="drift"/>
+<circle cx="504.2" cy="553.1" r="3.8" fill="#ecf6ac" opacity=".62" class="drift2"/>
+<circle cx="582.8" cy="555.7" r="1.8" fill="#9ee656" opacity=".62" class="drift"/>
+<circle cx="667.6" cy="498.8" r="2.8" fill="#6ae76e" opacity=".62" class="drift2"/>
+<circle cx="650.9" cy="360.2" r="2.8" fill="#6ae76e" opacity=".62" class="drift"/>
+<circle cx="535.1" cy="446.3" r="3.8" fill="#ecf6ac" opacity=".62" class="drift2"/>
+<circle cx="413.9" cy="559.8" r="1.8" fill="#9ee656" opacity=".62" class="drift"/>
+<circle cx="490.3" cy="519.1" r="2.8" fill="#6ae76e" opacity=".62" class="drift2"/>
+<text x="48" y="64" class="mono" text-anchor="start" fill="#9ee656" style="font-size:14px;font-weight:600;">BIOSCOPE · v0.1.0</text>
+<text x="48" y="140" class="sans" text-anchor="start" fill="url(#textGrad)" style="font-size:56px;font-weight:800;">BioScope</text>
+<text x="48" y="190" class="sans" text-anchor="start" style="font-size:22px;font-weight:650;">把伦理批件编译成逐动作范围约束</text>
+<text x="48" y="220" class="sans" text-anchor="start" fill="#a4b9a8" style="font-size:14px;font-weight:400;">Ethics approval to per-action scope, enforced offline.</text>
+<rect x="48" y="252" width="173.5" height="32" rx="16" class="pill"/>
+<text x="134.75" y="273" class="sans" text-anchor="middle" style="font-size:12.5px;font-weight:500;">contract.yaml</text>
+<rect x="231.5" y="252" width="104.5" height="32" rx="16" class="pill"/>
+<text x="283.75" y="273" class="sans" text-anchor="middle" style="font-size:12.5px;font-weight:500;">6 条判定规则</text>
+<rect x="346.0" y="252" width="208.0" height="32" rx="16" class="pill"/>
+<text x="450.0" y="273" class="sans" text-anchor="middle" style="font-size:12.5px;font-weight:500;">BAM / VCF / h5ad</text>
+<rect x="564.0" y="252" width="81.5" height="32" rx="16" class="pill"/>
+<text x="604.75" y="273" class="sans" text-anchor="middle" style="font-size:12.5px;font-weight:500;">哈希链审计</text>
+<circle cx="536" cy="532" r="142" class="orbit"/>
+<circle cx="536" cy="532" r="142" class="orbit-pulse"/>
+<circle cx="536" cy="532" r="92" class="orbit"/>
+<circle cx="536" cy="532" r="48" fill="#101717" stroke="#9ee656" stroke-width="2.4" class="glow"/>
+<text x="536" y="528" class="sans" text-anchor="middle" style="font-size:17px;font-weight:700;">Scope</text>
+<text x="536" y="547" class="mono" text-anchor="middle" fill="#a4b9a8" style="font-size:11.5px;font-weight:500;">Contract</text>
+<path d="M 414 532 Q 536 410 658 532" class="flow-accent"/>
+<path d="M 414 532 Q 536 410 658 532" class="pulse"/>
+<path d="M 658 532 Q 536 654 414 532" class="flow"/>
+<path d="M 658 532 Q 536 654 414 532" class="pulse-slow"/>
+<circle cx="414" cy="532" r="13" fill="#101717" stroke="#6ae76e" stroke-width="2.8" class="glow"/>
+<circle cx="658" cy="532" r="13" fill="#101717" stroke="#9ee656" stroke-width="2.8" class="glow"/>
+<text x="414" y="574" class="mono" text-anchor="middle" fill="#6ae76e" style="font-size:12px;font-weight:600;">approval</text>
+<text x="658" y="574" class="mono" text-anchor="middle" fill="#9ee656" style="font-size:12px;font-weight:600;">audit PASS</text>
+<text x="48" y="712" class="mono" text-anchor="start" fill="#a4b9a8" style="font-size:12px;font-weight:400;">free · MIT · Python 3.12 · local Qwen / DeepSeek / GLM</text>
+</svg>

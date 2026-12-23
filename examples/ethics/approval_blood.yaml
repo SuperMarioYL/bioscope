@@ -1,0 +1,18 @@
+# Synthetic ethics approval used by the BioScope v0.1 fixture demo.
+# Every approval clause referenced by the protocol must exist here.
+approval_no: IRB-2026-017
+issued_by: Example Institute Ethics Committee
+valid_until: 2030-12-31
+clauses:
+  - id: C1
+    text: >-
+      Read-only quality control statistics and PASS-filtered variant summaries
+      may be computed on de-identified / synthetic human blood sequencing data.
+  - id: C2
+    text: >-
+      Raw sample exports outside the approved fixture paths, variant calling,
+      and any network transfer of sample data are not covered by this approval.
+  - id: C3
+    text: >-
+      Every tool call must be recorded in a tamper-evident audit log under the
+      protocol output root.

@@ -6,6 +6,7 @@ build-backend = "hatchling.build"
 name = "bioscope"
 version = "0.1.0"
 description = "把伦理批件与实验方案编译为逐动作范围约束，在本地运行的国产大模型上驱动 BAM/VCF/h5ad 只读工具链。"
+readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]

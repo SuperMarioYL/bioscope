@@ -1,0 +1,8 @@
+# BioScope runtime configuration.
+provider:
+  # fixture replays the task's scripted_proposals without any network call.
+  # Switch to openai_compatible to plan with a local OpenAI-compatible endpoint.
+  driver: fixture
+  base_url: http://127.0.0.1:8000/v1
+  model: qwen2.5-32b-instruct
+  timeout_s: 60

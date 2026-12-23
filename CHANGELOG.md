@@ -20,3 +20,10 @@ First public release.
   and the reproducible `docs/demo-results.json` record.
 - m4_write_bilingual_docs — Chinese and English READMEs, a recorded demo and a
   refusal-probe prompt list.
+- CLI subcommands `fixtures init`, `contract compile`, `run` and
+  `audit verify`, with deterministic synthetic BAM/VCF/h5ad fixtures and a
+  compiled example contract (`blood_qc@1.0`).
+- Local `openai_compatible` provider (localhost only, single request, no
+  retries) and fixture replay provider.
+- Bilingual READMEs with light/dark and mobile SVG diagrams, `docs/demo.cast`
+  recording, `docs/demo-results.json`, CI, release and demo-refresh workflows.

@@ -1,0 +1,13 @@
+##fileformat=VCFv4.2
+##FILTER=<ID=LowQual,Description="Low quality">
+##contig=<ID=chr1,length=100000>
+##INFO=<ID=AF,Number=A,Type=Float,Description="Synthetic allele frequency">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
+chr1	110	.	A	C	50	PASS	AF=0.42
+chr1	220	.	G	T	20	LowQual	AF=0.11
+chr1	330	.	C	T	60	.	AF=0.08
+chr1	440	.	T	A	45	PASS	AF=0.31
+chr1	550	.	A	G	15	LowQual	AF=0.05
+chr1	660	.	G	C	55	PASS	AF=0.27
+chr1	770	.	C	A	30	.	AF=0.19
+chr1	880	.	T	G	25	LowQual	AF=0.03

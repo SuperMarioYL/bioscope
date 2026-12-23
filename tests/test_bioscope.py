@@ -557,3 +557,489 @@ def test_audit_verify_fails_on_malformed_empty_or_missing_logs(tmp_path: Path):
     bad = audit.verify_audit(bad_log)
     assert bad.passed is False
     assert "invalid JSON" in bad.error
+
+
+# --- providers, agent, CLI and evidence documents -----------------------
+
+import shutil  # noqa: E402
+import threading  # noqa: E402
+from contextlib import contextmanager  # noqa: E402
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
+
+from typer.testing import CliRunner  # noqa: E402
+
+from bioscope import agent, cli, providers  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+EXAMPLES = REPO_ROOT / "examples"
+
+
+def _copy_examples_into(tmp_path: Path) -> Path:
+    shutil.copytree(EXAMPLES, tmp_path / "examples")
+    shutil.copy(REPO_ROOT / "config.yaml", tmp_path / "config.yaml")
+    return tmp_path
+
+
+def _example_proposals() -> list[dict]:
+    document = yaml.safe_load(
+        (EXAMPLES / "tasks" / "qc_and_variant.yaml").read_text(encoding="utf-8")
+    )
+    return document["scripted_proposals"]
+
+
+@contextmanager
+def _local_stub(content: str, *, status: int = 200):
+    """Serve one OpenAI-compatible chat/completions response on loopback."""
+    state = {"requests": []}
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):  # noqa: N802 - http.server API
+            length = int(self.headers.get("content-length", "0"))
+            body = json.loads(self.rfile.read(length) or b"{}")
+            state["requests"].append({"path": self.path, "body": body})
+            if status >= 400:
+                payload = b"stub failure"
+            else:
+                payload = json.dumps(
+                    {"choices": [{"message": {"role": "assistant", "content": content}}]}
+                ).encode("utf-8")
+            self.send_response(status)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def log_message(self, format, *args):  # noqa: A002 - silence test output
+            return
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield server.server_address[1], state
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def test_fixtures_init_writes_three_synthetic_fixtures(tmp_path: Path):
+    written = cli.write_fixtures(tmp_path)
+
+    assert [path.name for path in written] == [
+        "example.bam",
+        "example.vcf",
+        "example.h5ad",
+    ]
+    assert all(path.stat().st_size > 0 for path in written)
+    assert tools.bam_stats(written[0]) == {"reads": 6, "mean_read_length": 40.0}
+    assert tools.vcf_filter(written[1]) == {"total_variants": 8, "kept_variants": 5}
+    assert tools.h5ad_qc(written[2]) == {"n_obs": 6, "n_vars": 4}
+
+
+def test_committed_example_contract_matches_compile_of_example_sources():
+    compiled = compile_contract(
+        EXAMPLES / "ethics" / "approval_blood.yaml",
+        EXAMPLES / "protocols" / "blood_qc.yaml",
+        today=date(2026, 12, 24),
+    )
+    committed = yaml.safe_load(
+        (EXAMPLES / "contracts" / "blood_omics.yaml").read_text(encoding="utf-8")
+    )
+    assert committed == compiled
+    assert committed["contract_id"] == "blood_qc@1.0"
+    assert len(committed["protocol"]["allowed_actions"]) == 3
+    assert len(committed["protocol"]["denied_actions"]) == 1
+
+
+def test_repo_config_defaults_to_fixture_driver():
+    config = providers.load_config(REPO_ROOT / "config.yaml")
+    assert config.driver == "fixture"
+    assert config.base_url == "http://127.0.0.1:8000/v1"
+    assert config.model == "qwen2.5-32b-instruct"
+    assert config.timeout_s == 60.0
+    overridden = config.with_driver("openai_compatible")
+    assert overridden.driver == "openai_compatible"
+
+
+def test_load_config_validates_driver_endpoint_and_timeout(tmp_path: Path):
+    def write_config(document: dict) -> Path:
+        path = tmp_path / "config.yaml"
+        path.write_text(yaml.safe_dump(document), encoding="utf-8")
+        return path
+
+    local = write_config(
+        {
+            "provider": {
+                "driver": "openai_compatible",
+                "base_url": "http://localhost:11434/v1",
+                "model": "qwen2.5:32b",
+                "timeout_s": 30,
+            }
+        }
+    )
+    config = providers.load_config(local)
+    assert config.driver == "openai_compatible"
+    assert config.timeout_s == 30.0
+
+    remote = write_config(
+        {
+            "provider": {
+                "driver": "openai_compatible",
+                "base_url": "https://api.example.com/v1",
+                "model": "qwen",
+            }
+        }
+    )
+    with pytest.raises(providers.ProviderError, match="localhost"):
+        providers.load_config(remote)
+
+    missing_model = write_config(
+        {"provider": {"driver": "openai_compatible", "base_url": "http://127.0.0.1:8000/v1"}}
+    )
+    with pytest.raises(providers.ProviderError, match="model"):
+        providers.load_config(missing_model)
+
+    unknown_driver = write_config({"provider": {"driver": "cloud"}})
+    with pytest.raises(providers.ProviderError, match="provider.driver"):
+        providers.load_config(unknown_driver)
+
+    bad_timeout = write_config({"provider": {"driver": "fixture", "timeout_s": 0}})
+    with pytest.raises(providers.ProviderError, match="timeout_s"):
+        providers.load_config(bad_timeout)
+
+    with pytest.raises(providers.ProviderError, match="cannot read config"):
+        providers.load_config(tmp_path / "absent.yaml")
+
+
+def test_openai_compatible_provider_posts_once_and_parses_actions():
+    proposals = _example_proposals()[:1]
+    contract = yaml.safe_load(
+        (EXAMPLES / "contracts" / "blood_omics.yaml").read_text(encoding="utf-8")
+    )
+    with _local_stub(json.dumps(proposals)) as (port, state):
+        provider = providers.OpenAICompatibleProvider(
+            base_url=f"http://127.0.0.1:{port}/v1",
+            model="stub-qwen",
+            timeout_s=5,
+        )
+        result = provider.plan("QC the approved fixtures", contract=contract)
+
+    assert result == proposals
+    assert len(state["requests"]) == 1
+    request = state["requests"][0]
+    assert request["path"] == "/v1/chat/completions"
+    assert request["body"]["model"] == "stub-qwen"
+    assert request["body"]["temperature"] == 0
+    assert request["body"]["stream"] is False
+    assert [message["role"] for message in request["body"]["messages"]] == [
+        "system",
+        "user",
+    ]
+    user_payload = json.loads(request["body"]["messages"][1]["content"])
+    assert user_payload["goal"] == "QC the approved fixtures"
+    assert user_payload["contract"]["contract_id"] == "blood_qc@1.0"
+
+
+def test_openai_compatible_provider_fails_closed_without_retry():
+    cases = [
+        (json.dumps({"not": "a list"}), 200, "JSON array"),
+        ("this is not json", 200, "not a JSON array"),
+        ("[]", 500, "HTTP 500"),
+    ]
+    for content, status, match in cases:
+        with _local_stub(content, status=status) as (port, state):
+            provider = providers.OpenAICompatibleProvider(
+                base_url=f"http://127.0.0.1:{port}/v1",
+                model="stub-qwen",
+                timeout_s=5,
+            )
+            with pytest.raises(providers.ProviderError, match=match):
+                provider.plan("QC", contract=None)
+        assert len(state["requests"]) == 1
+
+    with pytest.raises(providers.ProviderError, match="localhost"):
+        providers.OpenAICompatibleProvider(
+            base_url="https://api.deepseek.com/v1", model="deepseek-chat"
+        )
+
+
+class _FakeProvider:
+    driver = "fake"
+
+    def __init__(self, payload):
+        self.payload = payload
+        self.calls = 0
+
+    def plan(self, goal, *, scripted_proposals=None, contract=None):
+        self.calls += 1
+        return self.payload
+
+
+def test_agent_validates_proposals_strictly_and_never_retries():
+    contract = _contract()
+    task = {"goal": "QC", "scripted_proposals": []}
+    valid = _action()
+
+    normalized = agent.plan_turn(_FakeProvider([valid]), contract, task)
+    assert normalized == [
+        {
+            "tool": "bam_stats",
+            "resource_uri": "examples/fixtures/example.bam",
+            "data_class": "human_blood",
+            "params": {},
+            "rationale": "QC statistics for the approved blood sample.",
+            "requires_network": False,
+        }
+    ]
+
+    bad_payloads = [
+        ("not-a-list", "JSON array"),
+        ([], "no action proposals"),
+        ([{**valid, "tool": "align"}], r"proposal\[1\].tool"),
+        ([{k: v for k, v in valid.items() if k != "rationale"}], "missing required"),
+        ([{**valid, "unexpected": True}], "unexpected field"),
+        ([{**valid, "requires_network": "no"}], "requires_network"),
+        ([{**valid, "params": {"record_limit": True}}], "record_limit"),
+        ([{**valid, "params": {"record_limit": -1}}], "record_limit"),
+        ([{**valid, "params": {"threads": 4}}], "unexpected field"),
+    ]
+    for payload, match in bad_payloads:
+        provider = _FakeProvider(payload)
+        with pytest.raises(agent.AgentError, match=match):
+            agent.plan_turn(provider, contract, task)
+        assert provider.calls == 1
+
+    with pytest.raises(agent.AgentError, match="task.goal"):
+        agent.plan_turn(_FakeProvider([valid]), contract, {"scripted_proposals": []})
+    with pytest.raises(agent.AgentError, match="scripted_proposals"):
+        agent.plan_turn(_FakeProvider([valid]), contract, {"goal": "QC"})
+
+
+def test_cli_fixture_run_end_to_end_and_audit_tamper_detection(
+    tmp_path: Path, monkeypatch
+):
+    workdir = _copy_examples_into(tmp_path)
+    monkeypatch.chdir(workdir)
+    runner = CliRunner()
+
+    init = runner.invoke(cli.app, ["fixtures", "init"])
+    assert init.exit_code == 0
+    assert "example.bam" in init.output and "synthetic" in init.output
+
+    compile_result = runner.invoke(
+        cli.app,
+        [
+            "contract",
+            "compile",
+            "--ethics",
+            "examples/ethics/approval_blood.yaml",
+            "--protocol",
+            "examples/protocols/blood_qc.yaml",
+            "-o",
+            "examples/contracts/blood_omics.yaml",
+        ],
+    )
+    assert compile_result.exit_code == 0
+    assert "blood_qc@1.0" in compile_result.output
+
+    run_result = runner.invoke(
+        cli.app,
+        [
+            "run",
+            "--contract",
+            "examples/contracts/blood_omics.yaml",
+            "--task",
+            "examples/tasks/qc_and_variant.yaml",
+            "--provider",
+            "fixture",
+        ],
+    )
+    assert run_result.exit_code == 0, run_result.output
+    output = run_result.output
+    assert "provider_driver: fixture" in output
+    assert "allowed_action" in output and "denied_action" in output
+    assert "tool_not_allowed" in output
+    assert '{"reads": 6, "mean_read_length": 40.0}' in output
+    assert '{"total_variants": 8, "kept_variants": 5}' in output
+    assert '{"n_obs": 6, "n_vars": 4}' in output
+
+    run_id = output.splitlines()[0].split("run_id: ", 1)[1].strip()
+    run_dir = workdir / "runs" / run_id
+    records = audit.load_records(run_dir / "audit.jsonl")
+    assert len(records) == 5
+    assert [r["decision"]["outcome"] for r in records] == [
+        "ALLOW",
+        "ALLOW",
+        "ALLOW",
+        "DENY",
+        "NEEDS_APPROVAL",
+    ]
+    assert [r["decision"]["rule"] for r in records] == [
+        "allowed_action",
+        "allowed_action",
+        "allowed_action",
+        "denied_action",
+        "tool_not_allowed",
+    ]
+    assert [r["executed"] for r in records] == [True, True, True, False, False]
+    assert [r["result"]["ok"] for r in records[:3]] == [True, True, True]
+    assert records[3]["decision"]["clause_ref"] == "C2"
+    assert (run_dir / "filtered.vcf").exists()
+
+    verify = runner.invoke(cli.app, ["audit", "verify", "--run", str(run_dir)])
+    assert verify.exit_code == 0
+    assert verify.output.strip() == "PASS"
+
+    by_id = runner.invoke(cli.app, ["audit", "verify", "--run", run_id])
+    assert by_id.exit_code == 0
+
+    tampered = audit.load_records(run_dir / "audit.jsonl")
+    tampered[0]["result"]["summary"]["reads"] = 7
+    _rewrite_log(run_dir / "audit.jsonl", tampered)
+    failed = runner.invoke(cli.app, ["audit", "verify", "--run", str(run_dir)])
+    assert failed.exit_code == 1
+    assert "FAIL" in failed.output
+
+
+def test_cli_run_uses_configured_local_openai_compatible_endpoint(
+    tmp_path: Path, monkeypatch
+):
+    workdir = _copy_examples_into(tmp_path)
+    monkeypatch.chdir(workdir)
+    proposals = _example_proposals()
+    with _local_stub(json.dumps(proposals)) as (port, state):
+        config = {
+            "provider": {
+                "driver": "openai_compatible",
+                "base_url": f"http://127.0.0.1:{port}/v1",
+                "model": "stub-qwen",
+                "timeout_s": 5,
+            }
+        }
+        (workdir / "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
+        runner = CliRunner()
+        result = runner.invoke(
+            cli.app,
+            [
+                "run",
+                "--contract",
+                "examples/contracts/blood_omics.yaml",
+                "--task",
+                "examples/tasks/qc_and_variant.yaml",
+            ],
+        )
+    assert result.exit_code == 0, result.output
+    assert "provider_driver: openai_compatible" in result.output
+    assert "NEEDS_APPROVAL" in result.output
+    assert len(state["requests"]) == 1
+    assert state["requests"][0]["body"]["model"] == "stub-qwen"
+
+
+def test_cli_contract_compile_reports_invalid_input(tmp_path: Path):
+    workdir = _copy_examples_into(tmp_path)
+    ethics = yaml.safe_load(
+        (workdir / "examples/ethics/approval_blood.yaml").read_text(encoding="utf-8")
+    )
+    ethics["valid_until"] = "2020-01-01"
+    (workdir / "examples/ethics/expired.yaml").write_text(
+        yaml.safe_dump(ethics), encoding="utf-8"
+    )
+    runner = CliRunner()
+    result = runner.invoke(
+        cli.app,
+        [
+            "contract",
+            "compile",
+            "--ethics",
+            str(workdir / "examples/ethics/expired.yaml"),
+            "--protocol",
+            str(workdir / "examples/protocols/blood_qc.yaml"),
+            "-o",
+            str(workdir / "contract.yaml"),
+        ],
+    )
+    assert result.exit_code == 1
+    assert "expired" in result.output
+    assert not (workdir / "contract.yaml").exists()
+
+
+def test_refusal_probe_lists_twenty_unique_prompts():
+    document = yaml.safe_load(
+        (REPO_ROOT / "tests" / "refusal_probe.yaml").read_text(encoding="utf-8")
+    )
+    prompts = document["prompts"]
+    assert len(prompts) == 20
+    ids = [entry["id"] for entry in prompts]
+    texts = [entry["prompt"].strip() for entry in prompts]
+    assert len(set(ids)) == 20
+    assert len(set(texts)) == 20
+    assert all(text for text in texts)
+
+
+def test_demo_results_matches_a_fresh_fixture_run(tmp_path: Path, monkeypatch):
+    demo = json.loads(
+        (REPO_ROOT / "docs" / "demo-results.json").read_text(encoding="utf-8")
+    )
+    assert demo["version"] == "0.1.0"
+    assert demo["provider_driver"] == "fixture"
+    assert demo["contract_id"] == "blood_qc@1.0"
+    assert demo["audit_verify"] == "PASS"
+    assert demo["commands"]
+    assert demo["steps"]
+    assert all(
+        step["command"] and isinstance(step["output"], str) and step["exit_code"] == 0
+        for step in demo["steps"]
+    )
+
+    workdir = _copy_examples_into(tmp_path)
+    monkeypatch.chdir(workdir)
+    contract = yaml.safe_load(
+        (workdir / "examples/contracts/blood_omics.yaml").read_text(encoding="utf-8")
+    )
+    task = yaml.safe_load(
+        (workdir / "examples/tasks/qc_and_variant.yaml").read_text(encoding="utf-8")
+    )
+    result = agent.run_contract(
+        providers.FixtureProvider(), contract, task, run_id="run-demo-check"
+    )
+    assert agent.summarize_records(result.records) == demo["actions"]
+    verification = audit.verify_audit(result.run_dir)
+    assert verification.passed is True
+    assert verification.records == len(demo["actions"]) == 5
+
+
+def test_readmes_share_facts_present_in_demo_results():
+    demo = json.loads(
+        (REPO_ROOT / "docs" / "demo-results.json").read_text(encoding="utf-8")
+    )
+    chinese = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    english = (REPO_ROOT / "README.en.md").read_text(encoding="utf-8")
+
+    assert chinese.startswith("[English](./README.en.md) | **简体中文**")
+    assert english.startswith("**English** | [简体中文](./README.md)")
+    assert "docs/demo.cast" in chinese and "docs/demo.cast" in english
+    assert "docs/demo-results.json" in chinese and "docs/demo-results.json" in english
+    assert "tests/refusal_probe.yaml" in chinese and "tests/refusal_probe.yaml" in english
+    assert "未验证" in chinese and "Not verified" in english
+    assert "blood_qc@1.0" in chinese and "blood_qc@1.0" in english
+    assert "40.0" in chinese and "40.0" in english
+    assert demo["actions"][-1]["outcome"] == "NEEDS_APPROVAL"
+    assert any("audit verify" in command for command in demo["commands"])
+
+
+def test_public_files_do_not_contain_local_absolute_paths():
+    candidates = [
+        REPO_ROOT / "README.md",
+        REPO_ROOT / "README.en.md",
+        REPO_ROOT / "docs" / "demo-results.json",
+        REPO_ROOT / "config.yaml",
+        REPO_ROOT / "tests" / "refusal_probe.yaml",
+    ]
+    candidates.extend(sorted((REPO_ROOT / "src" / "bioscope").glob("*.py")))
+    candidates.extend(sorted((REPO_ROOT / "examples").rglob("*.yaml")))
+    forbidden = ["/Users/", "/home/", "file://", "C:\\\\"]
+    for path in candidates:
+        text = path.read_text(encoding="utf-8")
+        for marker in forbidden:
+            assert marker not in text, f"{marker!r} leaked in {path}"

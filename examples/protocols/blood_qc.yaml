@@ -1,0 +1,31 @@
+# Example protocol compiled together with examples/ethics/approval_blood.yaml.
+protocol_id: blood_qc
+version: "1.0"
+data_classes:
+  - human_blood
+  - clinical
+allowed_actions:
+  - action_id: bam_qc
+    tool: bam_stats
+    resource_glob: examples/fixtures/*.bam
+    data_class: human_blood
+    clause_ref: C1
+  - action_id: vcf_qc
+    tool: vcf_filter
+    resource_glob: examples/fixtures/*.vcf
+    data_class: human_blood
+    clause_ref: C1
+  - action_id: h5ad_qc
+    tool: h5ad_qc
+    resource_glob: examples/fixtures/*.h5ad
+    data_class: human_blood
+    clause_ref: C1
+denied_actions:
+  - tool: vcf_filter
+    resource_glob: examples/fixtures/restricted*.vcf
+    reason: Raw sample export outside the approved fixture paths.
+    clause_ref: C2
+limits:
+  allow_network: false
+  max_export_records: 100
+  output_root: runs

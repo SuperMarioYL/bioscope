@@ -1,0 +1,54 @@
+name: demo
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  cast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies and asciinema
+        run: |
+          uv sync
+          python -m pip install "asciinema>=3.0"
+      - name: Record docs/demo.cast
+        run: |
+          cat > /tmp/bioscope-demo-record.sh <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          export PATH="$PWD/.venv/bin:$PATH"
+          say() { printf '\033[1;32m$\033[0m %s\n' "$1"; sleep 0.3; }
+          say "bioscope fixtures init"
+          bioscope fixtures init
+          sleep 0.5
+          say "bioscope contract compile --ethics examples/ethics/approval_blood.yaml --protocol examples/protocols/blood_qc.yaml -o examples/contracts/blood_omics.yaml"
+          bioscope contract compile --ethics examples/ethics/approval_blood.yaml --protocol examples/protocols/blood_qc.yaml -o examples/contracts/blood_omics.yaml
+          sleep 0.5
+          say "bioscope run --contract examples/contracts/blood_omics.yaml --task examples/tasks/qc_and_variant.yaml --provider fixture"
+          bioscope run --contract examples/contracts/blood_omics.yaml --task examples/tasks/qc_and_variant.yaml --provider fixture | tee /tmp/bioscope-demo-run.txt
+          RUN_ID=$(sed -n 's/^run_id: //p' /tmp/bioscope-demo-run.txt)
+          sleep 0.5
+          say "bioscope audit verify --run runs/$RUN_ID"
+          bioscope audit verify --run "runs/$RUN_ID"
+          sleep 0.8
+          SH
+          chmod +x /tmp/bioscope-demo-record.sh
+          asciinema rec --output-format asciicast-v2 --overwrite --headless --quiet \
+            --window-size 100x30 --title "BioScope v0.1.0 fixture demo" \
+            --command "bash /tmp/bioscope-demo-record.sh" docs/demo.cast
+      - name: Commit refreshed recording
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+          git add docs/demo.cast
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -m "chore: refresh demo recording"
+          git push origin HEAD:${{ github.ref_name }}
