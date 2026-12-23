@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bioscope"
+version = "0.1.0"
+description = "把伦理批件与实验方案编译为逐动作范围约束，在本地运行的国产大模型上驱动 BAM/VCF/h5ad 只读工具链。"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "SuperMarioYL" }]
+keywords = ["bioinformatics", "ethics", "audit", "scope-contract", "llm", "cli"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+  "typer>=0.12",
+  "httpx>=0.27",
+  "pysam>=0.22",
+  "h5py>=3.11",
+  "pyyaml>=6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/SuperMarioYL/bioscope"
+Repository = "https://github.com/SuperMarioYL/bioscope"
+Issues = "https://github.com/SuperMarioYL/bioscope/issues"
+
+[project.scripts]
+bioscope = "bioscope.cli:app"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bioscope"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
