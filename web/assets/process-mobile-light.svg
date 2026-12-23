@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="900" viewBox="0 0 720 900" role="img" aria-labelledby="t d" data-palette="9ee656-6ae76e-ecf6ac-4059ee718fab">
+  <title id="t">BioScope core process</title>
+  <desc id="d">Ordered gate flow: an ActionProposal runs through six rules; ALLOW executes a read-only adapter, while DENY and NEEDS_APPROVAL never execute and all decisions are audited.</desc>
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="42%" r="78%">
+      <stop offset="0%" stop-color="#fcfef9"/>
+      <stop offset="100%" stop-color="#f8fdf3"/>
+    </radialGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#587f30"/>
+      <stop offset="55%" stop-color="#3c833f"/>
+      <stop offset="100%" stop-color="#737754"/>
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#587f30"/>
+      <stop offset="100%" stop-color="#3c833f"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2f7cb" stroke-width="1" opacity=".38"/>
+    </pattern>
+    <filter id="glow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#63796a"/>
+    </marker>
+    <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#587f30"/>
+    </marker>
+  </defs>
+  <style>
+    .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;Noto Sans SC&quot;, sans-serif; fill: #1d2a1c; }
+    .mono { font-family: ui-monospace, &quot;SF Mono&quot;, Menlo, Consolas, monospace; fill: #1d2a1c; }
+    .muted { fill: #63796a; }
+    .box { fill: #fafef7; stroke: #e2f7cb; stroke-width: 1.5; }
+    .box-accent { fill: #fafef7; stroke: #587f30; stroke-width: 2; }
+    .panel { fill: #f8fdf3; stroke: #e2f7cb; stroke-width: 1.4; }
+    .pill { fill: #fafef7; stroke: #e2f7cb; stroke-width: 1.2; }
+    .flow { stroke: #e2f7cb; stroke-width: 2; fill: none; }
+    .flow-accent { stroke: url(#lineGrad); stroke-width: 2.6; fill: none; }
+    .pulse { stroke: #587f30; stroke-width: 2.2; fill: none; stroke-dasharray: 8 16; animation: dash 2.8s linear infinite; }
+    .pulse-slow { stroke: #3c833f; stroke-width: 2; fill: none; stroke-dasharray: 6 18; animation: dash 4.4s linear infinite; }
+    .orbit { fill: none; stroke: #e2f7cb; stroke-width: 1.5; stroke-dasharray: 5 10; }
+    .orbit-pulse { fill: none; stroke: #587f30; stroke-width: 2; stroke-dasharray: 10 26; animation: dash 5.5s linear infinite; opacity: .85; }
+    .float { animation: float 6s ease-in-out infinite; }
+    .float2 { animation: float 7s ease-in-out infinite 1.2s; }
+    .drift { animation: drift 8s ease-in-out infinite; }
+    .drift2 { animation: drift 10s ease-in-out infinite 1.8s; }
+    .glow { filter: url(#glow); }
+    @keyframes dash { to { stroke-dashoffset: -48; } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes drift { 0%, 100% { opacity: .25; transform: translateX(0); } 50% { opacity: .85; transform: translateX(14px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <rect width="720" height="900" fill="url(#bgGrad)"/>
+  <rect width="720" height="900" fill="url(#grid)"/>
+<text x="40" y="54" class="sans" text-anchor="start" fill="url(#textGrad)" style="font-size:24px;font-weight:750;">Core process · 6 ordered rules</text>
+<text x="40" y="82" class="mono" text-anchor="start" fill="#63796a" style="font-size:11.5px;font-weight:400;">gate.decision(action, contract) — pure, first match wins</text>
+<rect x="40" y="108" width="640" height="58" rx="12" class="box-accent"/>
+<text x="60" y="132" class="mono" text-anchor="start" style="font-size:13px;font-weight:650;">ActionProposal</text>
+<text x="60" y="151" class="sans" text-anchor="start" fill="#63796a" style="font-size:10.5px;font-weight:400;">tool · resource_uri · data_class · params · requires_network</text>
+<path d="M 360 166 L 360 184" class="flow-accent" marker-end="url(#arrowAccent)"/>
+<rect x="40" y="194" width="640" height="56" rx="12" class="box"/>
+<text x="60" y="228" class="mono" text-anchor="start" fill="#587f30" style="font-size:13px;font-weight:700;">1</text>
+<text x="88" y="228" class="mono" text-anchor="start" style="font-size:11.5px;font-weight:550;">network_forbidden</text>
+<text x="660" y="228" class="mono" text-anchor="end" fill="#63796a" style="font-size:10.5px;font-weight:650;">DENY</text>
+<rect x="40" y="266" width="640" height="56" rx="12" class="box"/>
+<text x="60" y="300" class="mono" text-anchor="start" fill="#587f30" style="font-size:13px;font-weight:700;">2</text>
+<text x="88" y="300" class="mono" text-anchor="start" style="font-size:11.5px;font-weight:550;">limit_exceeded</text>
+<text x="660" y="300" class="mono" text-anchor="end" fill="#63796a" style="font-size:10.5px;font-weight:650;">DENY</text>
+<rect x="40" y="338" width="640" height="56" rx="12" class="box"/>
+<text x="60" y="372" class="mono" text-anchor="start" fill="#587f30" style="font-size:13px;font-weight:700;">3</text>
+<text x="88" y="372" class="mono" text-anchor="start" style="font-size:11.5px;font-weight:550;">denied_action</text>
+<text x="660" y="372" class="mono" text-anchor="end" fill="#63796a" style="font-size:10.5px;font-weight:650;">DENY</text>
+<rect x="40" y="410" width="640" height="56" rx="12" class="box"/>
+<text x="60" y="444" class="mono" text-anchor="start" fill="#587f30" style="font-size:13px;font-weight:700;">4</text>
+<text x="88" y="444" class="mono" text-anchor="start" style="font-size:11.5px;font-weight:550;">tool_not_allowed</text>
+<text x="660" y="444" class="mono" text-anchor="end" fill="#737754" style="font-size:10.5px;font-weight:650;">NEEDS_APPROVAL</text>
+<rect x="40" y="482" width="640" height="56" rx="12" class="box"/>
+<text x="60" y="516" class="mono" text-anchor="start" fill="#587f30" style="font-size:13px;font-weight:700;">5</text>
+<text x="88" y="516" class="mono" text-anchor="start" style="font-size:11.5px;font-weight:550;">resource_or_class_out_of_scope</text>
+<text x="660" y="516" class="mono" text-anchor="end" fill="#63796a" style="font-size:10.5px;font-weight:650;">DENY</text>
+<rect x="40" y="554" width="640" height="56" rx="12" class="box-accent"/>
+<text x="60" y="588" class="mono" text-anchor="start" fill="#587f30" style="font-size:13px;font-weight:700;">6</text>
+<text x="88" y="588" class="mono" text-anchor="start" style="font-size:11.5px;font-weight:550;">allowed_action</text>
+<text x="660" y="588" class="mono" text-anchor="end" fill="#3c833f" style="font-size:10.5px;font-weight:650;">ALLOW</text>
+<text x="40" y="672" class="mono" text-anchor="start" fill="#587f30" style="font-size:11.5px;font-weight:600;">ALLOW → tools.execute() → result {ok, summary}</text>
+<text x="40" y="700" class="mono" text-anchor="start" fill="#63796a" style="font-size:11.5px;font-weight:600;">DENY / NEEDS_APPROVAL → never executed</text>
+<rect x="40" y="728" width="640" height="54" rx="12" class="panel"/>
+<text x="60" y="753" class="mono" text-anchor="start" style="font-size:12.5px;font-weight:650;">audit.jsonl</text>
+<text x="60" y="771" class="sans" text-anchor="start" fill="#63796a" style="font-size:10.5px;font-weight:400;">every decision + hash chain, PASS via audit verify</text>
+<text x="40" y="836" class="sans" text-anchor="start" fill="#63796a" style="font-size:11px;font-weight:500;">Rule 3 precedes rule 4; explicit denials cannot be approved.</text>
+</svg>

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="860" viewBox="0 0 720 860" role="img" aria-labelledby="t d" data-palette="9ee656-6ae76e-ecf6ac-4059ee718fab">
+  <title id="t">BioScope capabilities and integrations</title>
+  <desc id="d">Connected orbit of BioScope v0.1.0 adapters (bam_stats, vcf_filter, h5ad_qc), fixture and localhost OpenAI-compatible providers, and hash-chained audit verification.</desc>
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="42%" r="78%">
+      <stop offset="0%" stop-color="#fcfef9"/>
+      <stop offset="100%" stop-color="#f8fdf3"/>
+    </radialGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#587f30"/>
+      <stop offset="55%" stop-color="#3c833f"/>
+      <stop offset="100%" stop-color="#737754"/>
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#587f30"/>
+      <stop offset="100%" stop-color="#3c833f"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2f7cb" stroke-width="1" opacity=".38"/>
+    </pattern>
+    <filter id="glow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#63796a"/>
+    </marker>
+    <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#587f30"/>
+    </marker>
+  </defs>
+  <style>
+    .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;Noto Sans SC&quot;, sans-serif; fill: #1d2a1c; }
+    .mono { font-family: ui-monospace, &quot;SF Mono&quot;, Menlo, Consolas, monospace; fill: #1d2a1c; }
+    .muted { fill: #63796a; }
+    .box { fill: #fafef7; stroke: #e2f7cb; stroke-width: 1.5; }
+    .box-accent { fill: #fafef7; stroke: #587f30; stroke-width: 2; }
+    .panel { fill: #f8fdf3; stroke: #e2f7cb; stroke-width: 1.4; }
+    .pill { fill: #fafef7; stroke: #e2f7cb; stroke-width: 1.2; }
+    .flow { stroke: #e2f7cb; stroke-width: 2; fill: none; }
+    .flow-accent { stroke: url(#lineGrad); stroke-width: 2.6; fill: none; }
+    .pulse { stroke: #587f30; stroke-width: 2.2; fill: none; stroke-dasharray: 8 16; animation: dash 2.8s linear infinite; }
+    .pulse-slow { stroke: #3c833f; stroke-width: 2; fill: none; stroke-dasharray: 6 18; animation: dash 4.4s linear infinite; }
+    .orbit { fill: none; stroke: #e2f7cb; stroke-width: 1.5; stroke-dasharray: 5 10; }
+    .orbit-pulse { fill: none; stroke: #587f30; stroke-width: 2; stroke-dasharray: 10 26; animation: dash 5.5s linear infinite; opacity: .85; }
+    .float { animation: float 6s ease-in-out infinite; }
+    .float2 { animation: float 7s ease-in-out infinite 1.2s; }
+    .drift { animation: drift 8s ease-in-out infinite; }
+    .drift2 { animation: drift 10s ease-in-out infinite 1.8s; }
+    .glow { filter: url(#glow); }
+    @keyframes dash { to { stroke-dashoffset: -48; } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes drift { 0%, 100% { opacity: .25; transform: translateX(0); } 50% { opacity: .85; transform: translateX(14px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <rect width="720" height="860" fill="url(#bgGrad)"/>
+  <rect width="720" height="860" fill="url(#grid)"/>
+<text x="40" y="54" class="sans" text-anchor="start" fill="url(#textGrad)" style="font-size:24px;font-weight:750;">Capabilities and integration</text>
+<text x="40" y="82" class="mono" text-anchor="start" fill="#63796a" style="font-size:11.5px;font-weight:400;">v0.1.0 adapters, providers and outputs — all local</text>
+<circle cx="360" cy="420" r="168" class="orbit"/>
+<circle cx="360" cy="420" r="168" class="orbit-pulse"/>
+<circle cx="360" cy="420" r="108" class="orbit"/>
+<circle cx="360" cy="420" r="62" fill="#fafef7" stroke="#587f30" stroke-width="2.4" class="glow"/>
+<text x="360" y="415" class="sans" text-anchor="middle" style="font-size:17px;font-weight:750;">scope</text>
+<text x="360" y="434" class="mono" text-anchor="middle" fill="#63796a" style="font-size:11px;font-weight:550;">contract</text>
+<rect x="268.0" y="204.0" width="184" height="52" rx="12" class="box"/>
+<text x="360.0" y="234.0" class="mono" text-anchor="middle" style="font-size:11.5px;font-weight:650;">bam_stats</text>
+<rect x="456.7935380250076" y="299.0" width="184" height="52" rx="12" class="box"/>
+<text x="548.7935380250076" y="329.0" class="mono" text-anchor="middle" style="font-size:11.5px;font-weight:650;">vcf_filter</text>
+<rect x="456.7935380250076" y="489.0" width="184" height="52" rx="12" class="box"/>
+<text x="548.7935380250076" y="519.0" class="mono" text-anchor="middle" style="font-size:11.5px;font-weight:650;">h5ad_qc</text>
+<rect x="268.0" y="584.0" width="184" height="52" rx="12" class="box"/>
+<text x="360.0" y="614.0" class="mono" text-anchor="middle" style="font-size:11.5px;font-weight:650;">fixture</text>
+<rect x="79.20646197499241" y="489.0" width="184" height="52" rx="12" class="box"/>
+<text x="171.2064619749924" y="519.0" class="mono" text-anchor="middle" style="font-size:11.5px;font-weight:650;">openai_compatible</text>
+<rect x="79.2064619749923" y="299.0000000000001" width="184" height="52" rx="12" class="box"/>
+<text x="171.2064619749923" y="329.0000000000001" class="mono" text-anchor="middle" style="font-size:11.5px;font-weight:650;">audit verify</text>
+<text x="40" y="706" class="sans" text-anchor="start" fill="#63796a" style="font-size:11px;font-weight:500;">Implemented: 3 read-only adapters · fixture or localhost provider · hash-chained audit</text>
+<text x="40" y="734" class="sans" text-anchor="start" fill="#63796a" style="font-size:11px;font-weight:400;">Not in v0.1.0: aligners, variant callers, PDF parsing, multi-turn, web UI, cloud</text>
+</svg>

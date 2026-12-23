@@ -1,0 +1,38 @@
+{
+  "mode": "auto",
+  "id": "9ee656-6ae76e-ecf6ac-4059ee718fab",
+  "identity": "https://github.com/supermarioyl/bioscope",
+  "primary": "#9ee656",
+  "secondary": "#6ae76e",
+  "highlight": "#ecf6ac",
+  "dark": {
+    "bg": "#070c0d",
+    "panel": "#101717",
+    "code": "#0f1713",
+    "ink": "#fbfdee",
+    "muted": "#a4b9a8",
+    "line": "#283c1d",
+    "primary": "#9ee656",
+    "secondary": "#6ae76e",
+    "highlight": "#ecf6ac",
+    "accent": "#9ee656",
+    "buttonStart": "#598231",
+    "buttonEnd": "#3d8540",
+    "buttonText": "#ffffff"
+  },
+  "light": {
+    "bg": "#fcfef9",
+    "panel": "#fafef7",
+    "code": "#f8fdf3",
+    "ink": "#1d2a1c",
+    "muted": "#63796a",
+    "line": "#e2f7cb",
+    "primary": "#587f30",
+    "secondary": "#3c833f",
+    "highlight": "#737754",
+    "accent": "#587f30",
+    "buttonStart": "#598231",
+    "buttonEnd": "#3d8540",
+    "buttonText": "#ffffff"
+  }
+}

@@ -1,0 +1,375 @@
+{
+  "schema": 3,
+  "name": "BioScope",
+  "github": "https://github.com/SuperMarioYL/bioscope",
+  "host": "bioscope.lei6393.com",
+  "palette": "auto",
+  "lang": {
+    "primary": "zh",
+    "toggle": true
+  },
+  "meta": {
+    "visual_profile": "neon-particle",
+    "demo_source": "docs/demo-results.json",
+    "content_version": "v0.1.0",
+    "source_version": "v0.1.0",
+    "generated_at": "2026-12-24"
+  },
+  "hero": {
+    "eyebrow": {
+      "zh": "伦理批件 + 实验方案 → 可机检范围约束",
+      "en": "Ethics approval + protocol → machine-checkable scope"
+    },
+    "headline": {
+      "zh": "把伦理批件编译成\n逐动作范围约束",
+      "en": "Compile ethics approval into\nper-action scope"
+    },
+    "sub": {
+      "zh": "BioScope 是本地 Python 3.12 CLI：把伦理批件与实验方案编译成 contract.yaml，在每次工具调用前用 6 条顺序规则做确定性判定，只让 ALLOW 进入只读生信适配器，并把每条判定写入哈希链审计。",
+      "en": "BioScope is a local Python 3.12 CLI: it compiles an ethics approval and protocol into contract.yaml, applies six ordered rules before every tool call, lets only ALLOW reach read-only bioinformatics adapters, and records every decision in a hash-chained audit log."
+    },
+    "href": "#quickstart",
+    "cta": {
+      "zh": "第一次跑通",
+      "en": "Your first run"
+    },
+    "ctaGithub": {
+      "zh": "在 GitHub 查看",
+      "en": "View on GitHub"
+    }
+  },
+  "advantages": [
+    {
+      "title": {
+        "zh": "批件与方案成为可校验契约",
+        "en": "Approval and protocol become a checked contract"
+      },
+      "body": {
+        "zh": "contract compile 读取伦理批件与实验方案 YAML，校验 clause_ref 存在、valid_until 不早于编译日（UTC）、工具在已知适配器内、data_class 已在方案中声明；任一失败打印全部错误并以退出码 1 结束，通过则输出确定性的 contract.yaml。",
+        "en": "contract compile reads the ethics approval and protocol YAML, checks that every clause_ref exists, valid_until is not earlier than the compile date (UTC), each tool is a known adapter, and each data_class is declared in the protocol; any failure prints every error and exits 1, while clean input produces a deterministic contract.yaml."
+      }
+    },
+    {
+      "title": {
+        "zh": "六条顺序规则先于工具执行",
+        "en": "Six ordered rules decide before any tool runs"
+      },
+      "body": {
+        "zh": "gate.decision(action, contract) 是纯函数、无 I/O，按序首条命中：网络被禁、记录数超限、命中拒绝动作、工具不在允许范围、资源或数据类别越界都判 DENY 或 NEEDS_APPROVAL，永远不会调用 tools.execute()；只有 ALLOW 才会执行只读适配器并返回结果。",
+        "en": "gate.decision(action, contract) is a pure, I/O-free function where the first matching rule wins: forbidden network, excessive record count, a denied action, an unlisted tool, or an out-of-scope resource or data class yields DENY or NEEDS_APPROVAL and never calls tools.execute(); only ALLOW runs a read-only adapter and returns its result."
+      }
+    },
+    {
+      "title": {
+        "zh": "每条判定都进入哈希链",
+        "en": "Every decision enters a hash chain"
+      },
+      "body": {
+        "zh": "审计日志是追加式规范 JSON 哈希链，首条 prev_hash 为 64 个 0，record_hash = sha256(去掉 record_hash 的规范 JSON)。bioscope audit verify 重算并校验整条链：未改动输出 PASS，改动任意一行后哈希重算不一致并输出 FAIL、返回非零退出码。",
+        "en": "The audit log is an append-only canonical-JSON hash chain: the first prev_hash is 64 zeros and record_hash = sha256(canonical JSON without record_hash). bioscope audit verify recomputes and checks the whole chain: an untouched log prints PASS, while changing any line breaks the hash and prints FAIL with a non-zero exit code."
+      }
+    },
+    {
+      "title": {
+        "zh": "模型与数据留在本地",
+        "en": "Model and data stay local"
+      },
+      "body": {
+        "zh": "fixture 驱动回放任务里的动作，不调用模型；openai_compatible 驱动只允许 localhost、127.0.0.1 或 ::1 上的端点，只发一次 /chat/completions 请求且不重试。默认禁止网络动作，代码在发请求前拒绝非 localhost 的 base_url，无服务端、无数据库、无云端请求。",
+        "en": "The fixture driver replays the task's actions without calling a model; the openai_compatible driver accepts only localhost, 127.0.0.1 or ::1 endpoints, sends one /chat/completions request and never retries. Network actions are forbidden by default, the code rejects a non-localhost base_url before sending anything, and there is no server, database or cloud request."
+      }
+    }
+  ],
+  "demo": {
+    "title": {
+      "zh": "一次真实录制运行",
+      "en": "One recorded run"
+    },
+    "note": {
+      "zh": "以下命令与输出来自 docs/demo-results.json 记录的真实运行（run_id run-20261223T223432Z-7dd1df，契约 blood_qc@1.0，provider 为 fixture）。examples/fixtures 下的 BAM、VCF、h5ad 是 bioscope fixtures init 确定性生成的合成样例，在演示中代表获批的 human_blood 数据，不是真实患者数据。",
+      "en": "The commands and outputs below come from the recorded run in docs/demo-results.json (run_id run-20261223T223432Z-7dd1df, contract blood_qc@1.0, fixture provider). The BAM, VCF and h5ad under examples/fixtures are synthetic samples generated deterministically by bioscope fixtures init; in this demo they stand in for approved human_blood data and are not real patient data."
+    },
+    "source": "https://github.com/SuperMarioYL/bioscope/blob/main/docs/demo-results.json",
+    "steps": [
+      {
+        "label": {
+          "zh": "生成合成样例",
+          "en": "Generate synthetic fixtures"
+        },
+        "body": {
+          "zh": "bioscope fixtures init 在 examples/fixtures 写出 example.bam、example.vcf 与 example.h5ad；每次生成结果一致，文件内容不是真实患者数据。",
+          "en": "bioscope fixtures init writes example.bam, example.vcf and example.h5ad under examples/fixtures. Each run is deterministic and the files are not real patient data."
+        },
+        "image": "/assets/demo-0-light.svg",
+        "imageDark": "/assets/demo-0-dark.svg",
+        "command": "bioscope fixtures init",
+        "output": "wrote examples/fixtures/example.bam (synthetic fixture data generated by `bioscope fixtures init`)\nwrote examples/fixtures/example.vcf (synthetic fixture data generated by `bioscope fixtures init`)\nwrote examples/fixtures/example.h5ad (synthetic fixture data generated by `bioscope fixtures init`)\n"
+      },
+      {
+        "label": {
+          "zh": "编译范围契约",
+          "en": "Compile the scope contract"
+        },
+        "body": {
+          "zh": "contract compile 校验伦理批件 approval_blood.yaml 与实验方案 blood_qc.yaml，输出契约 blood_qc@1.0 到 examples/contracts/blood_omics.yaml。",
+          "en": "contract compile validates the ethics approval approval_blood.yaml and protocol blood_qc.yaml, then writes contract blood_qc@1.0 to examples/contracts/blood_omics.yaml."
+        },
+        "image": "/assets/demo-1-light.svg",
+        "imageDark": "/assets/demo-1-dark.svg",
+        "command": "bioscope contract compile --ethics examples/ethics/approval_blood.yaml --protocol examples/protocols/blood_qc.yaml -o examples/contracts/blood_omics.yaml",
+        "output": "contract: blood_qc@1.0\nwrote: examples/contracts/blood_omics.yaml\n"
+      },
+      {
+        "label": {
+          "zh": "逐条判定与执行",
+          "en": "Gate and execute five actions"
+        },
+        "body": {
+          "zh": "fixture 驱动回放任务里的 5 个动作：3 个 ALLOW 执行只读适配器（bam_stats 读到 6 条 read、平均读长 40.0；vcf_filter 在 8 个变异中保留 5 个；h5ad_qc 报告 6 个细胞、4 个基因），1 个 DENY 引用条款 C2，1 个 NEEDS_APPROVAL 因工具不在允许范围而未执行。",
+          "en": "The fixture driver replays the task's five actions: three ALLOW calls run read-only adapters (bam_stats sees 6 reads with mean length 40.0; vcf_filter keeps 5 of 8 variants; h5ad_qc reports 6 cells and 4 genes), one DENY cites clause C2, and one NEEDS_APPROVAL is not executed because the tool is outside the approved set."
+        },
+        "image": "/assets/demo-2-light.svg",
+        "imageDark": "/assets/demo-2-dark.svg",
+        "command": "bioscope run --contract examples/contracts/blood_omics.yaml --task examples/tasks/qc_and_variant.yaml --provider fixture",
+        "output": "run_id: run-20261223T223432Z-7dd1df\ncontract_id: blood_qc@1.0\nprovider_driver: fixture\nseq  tool          outcome         rule              clause  executed  ok     result\n1    bam_stats     ALLOW           allowed_action    C1      true      true   {\"reads\": 6, \"mean_read_length\": 40.0}\n2    vcf_filter    ALLOW           allowed_action    C1      true      true   {\"total_variants\": 8, \"kept_variants\": 5}\n3    h5ad_qc       ALLOW           allowed_action    C1      true      true   {\"n_obs\": 6, \"n_vars\": 4}\n4    vcf_filter    DENY            denied_action     C2      false     false  -\n5    variant_call  NEEDS_APPROVAL  tool_not_allowed  -       false     false  -\naudit_log: runs/run-20261223T223432Z-7dd1df/audit.jsonl\n"
+      },
+      {
+        "label": {
+          "zh": "校验审计链",
+          "en": "Verify the audit chain"
+        },
+        "body": {
+          "zh": "bioscope audit verify 重算 5 条记录的哈希链并输出 PASS；改动任意一行后哈希重算不一致，输出 FAIL: 并返回 1。",
+          "en": "bioscope audit verify recomputes the hash chain over all five records and prints PASS; after editing any line the recomputed hash no longer matches, so it prints FAIL: and exits 1."
+        },
+        "image": "/assets/demo-3-light.svg",
+        "imageDark": "/assets/demo-3-dark.svg",
+        "command": "bioscope audit verify --run runs/run-20261223T223432Z-7dd1df",
+        "output": "PASS\n"
+      }
+    ]
+  },
+  "quickstart": {
+    "title": {
+      "zh": "第一次跑通",
+      "en": "Your first run"
+    },
+    "body": {
+      "zh": "需要 Python 3.12 和 uv；不需要模型权重或任何 API key。以下命令从仓库根目录运行，examples/ 已包含合成样例与编译好的契约，fixtures init 与 contract compile 会重新生成同样的文件。最后一条 audit verify 中的 <run_id> 换成上一步打印出的实际 run_id。",
+      "en": "Python 3.12 and uv are required; no model weights or API key are needed. Run these commands from the repository root. examples/ already ships the synthetic fixtures and compiled contract, and fixtures init plus contract compile regenerate the same files. Replace <run_id> in the final audit verify command with the run_id printed by the previous step."
+    },
+    "steps": [
+      {
+        "title": {
+          "zh": "从源码安装",
+          "en": "Install from source"
+        },
+        "code": "git clone https://github.com/SuperMarioYL/bioscope.git\ncd bioscope\nuv sync"
+      },
+      {
+        "title": {
+          "zh": "生成合成样例",
+          "en": "Generate synthetic fixtures"
+        },
+        "code": "uv run bioscope fixtures init"
+      },
+      {
+        "title": {
+          "zh": "编译范围契约",
+          "en": "Compile the scope contract"
+        },
+        "code": "uv run bioscope contract compile \\\n  --ethics examples/ethics/approval_blood.yaml \\\n  --protocol examples/protocols/blood_qc.yaml \\\n  -o examples/contracts/blood_omics.yaml"
+      },
+      {
+        "title": {
+          "zh": "单轮规划并执行门控",
+          "en": "Plan once and gate every action"
+        },
+        "code": "uv run bioscope run \\\n  --contract examples/contracts/blood_omics.yaml \\\n  --task examples/tasks/qc_and_variant.yaml \\\n  --provider fixture"
+      },
+      {
+        "title": {
+          "zh": "校验审计链",
+          "en": "Verify the audit chain"
+        },
+        "code": "uv run bioscope audit verify --run runs/<run_id>"
+      }
+    ]
+  },
+  "limitations": [
+    {
+      "zh": "fixture 驱动回放 examples/tasks/qc_and_variant.yaml 里的动作，不调用任何模型；录制运行不包含模型推理。",
+      "en": "The fixture driver replays the actions in examples/tasks/qc_and_variant.yaml and makes no model call; the recorded run contains no model inference."
+    },
+    {
+      "zh": "三个样例 BAM / VCF / h5ad 是获批 human_blood 数据的合成替身，由 bioscope fixtures init 确定性生成，不是真实患者数据。",
+      "en": "The three sample BAM / VCF / h5ad files are synthetic stand-ins for approved human_blood data, regenerated deterministically by bioscope fixtures init; they are not real patient data."
+    },
+    {
+      "zh": "DENY 动作指向 examples/fixtures/restricted_export.vcf，该路径故意不随仓库分发，因为 gate 在读取任何文件之前就拒绝了它。",
+      "en": "The DENY action targets examples/fixtures/restricted_export.vcf, a path intentionally not shipped because the gate rejects it before any file access."
+    },
+    {
+      "zh": "openai_compatible 路径在单元测试中通过本机 OpenAI 兼容 stub 验证（只发一次请求、解析动作数组、错误时不重试）；本构建未连接真实 Qwen、DeepSeek 或 GLM 端点，真实模型的拒答率与单轮规划质量尚未验证。",
+      "en": "The openai_compatible path is verified in unit tests against a local OpenAI-compatible stub (one request, parsed action array, no retry on error); this build did not connect to a real Qwen, DeepSeek or GLM endpoint, so real-model refusal rate and single-turn plan quality remain unverified."
+    },
+    {
+      "zh": "v0.1.0 只提供 CLI、单轮规划、三个只读统计/过滤适配器（bam_stats、vcf_filter、h5ad_qc）与结构化 YAML 批件输入；不做 aligner / variant caller、单细胞聚类执行、多轮重规划、PDF/Word 批件解析、Web UI、多用户或云端请求，面向 Linux / macOS。",
+      "en": "v0.1.0 provides only a CLI, single-turn planning, three read-only statistics/filtering adapters (bam_stats, vcf_filter, h5ad_qc) and structured YAML approval input; it does not do aligners or variant callers, single-cell clustering execution, multi-turn replanning, PDF/Word approval parsing, a web UI, multi-user access or cloud requests, and targets Linux / macOS."
+    },
+    {
+      "zh": "vcf_filter 会把保留下来的变异记录写到运行目录下的 filtered.vcf，因此运行目录会有这一份输出文件；三个适配器都不会修改输入样例或下游数据。",
+      "en": "vcf_filter writes the kept variant records to filtered.vcf inside the run directory, so that output file appears in the run directory; none of the three adapters modify the input fixtures or downstream data."
+    }
+  ],
+  "scene": {
+    "kind": "neon-graph",
+    "fallback": "/assets/scene-dark.svg",
+    "fallbackLight": "/assets/scene-light.svg",
+    "caption": {
+      "zh": "首屏是示意粒子图：伦理批件与实验方案汇入范围契约，门控决定哪些调用可以执行。真实判定与计数见下方录制运行。",
+      "en": "The hero is an illustrative particle graph: ethics approval and protocol converge into a scope contract, and the gate decides which calls may run. The recorded run below holds the exact decisions and counts."
+    }
+  },
+  "story": {
+    "intro": {
+      "title": {
+        "zh": "为什么不是“在 prompt 里请求模型守规矩”",
+        "en": "Why not just ask the model to behave in the prompt"
+      },
+      "body": {
+        "zh": "通用云端 coding agent 可能对 biology-adjacent 代码频繁拒答，而人体血细胞等样本数据本身受数据不出境约束不能上云；本地 coding agent 配通用生信 prompt，又缺少可机检的动作范围。BioScope 的做法是把伦理批件条款与实验方案版本变成一份可编译、可校验的 ScopeContract，再用纯函数 gate.decision() 在每次工具调用前拦截越界动作：DENY 与 NEEDS_APPROVAL 永远不会执行，所有判定连同结果进入哈希链审计。它面向在医院或科研院所信创内网里处理敏感样本、又需要在本地国产开源权重上运行分析助手的团队。",
+        "en": "General cloud coding agents may repeatedly refuse biology-adjacent code, while human blood cell and similar sample data cannot leave the intranet; a local coding agent with a generic bioinformatics prompt still lacks a machine-checkable action scope. BioScope turns ethics approval clauses and the protocol version into a compileable, checkable ScopeContract, then uses the pure function gate.decision() to intercept out-of-scope actions before each tool call: DENY and NEEDS_APPROVAL never execute, and every decision plus result enters a hash-chained audit log. It is aimed at hospital or research-institute teams on an intranet who handle sensitive samples and want to run an analysis assistant on local open-weight models."
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "zh": "一次调用如何被判定与执行",
+          "en": "How one call is decided and executed"
+        },
+        "body": {
+          "zh": "agent 只规划一轮：provider 返回 ActionProposal 数组，agent 严格校验 schema 后逐条交给 gate.decision；六条规则按序首条命中，ALLOW 才调用 tools.execute 执行只读适配器并拿到 {ok, summary}，DENY 与 NEEDS_APPROVAL 不执行。每条动作连同判定与结果追加到 runs/<run_id>/audit.jsonl，随后由 audit verify 重算哈希链。",
+          "en": "The agent plans exactly one turn: the provider returns an ActionProposal array, the agent strictly validates its schema and hands each action to gate.decision. Six rules run in order with the first match deciding; only ALLOW calls tools.execute to run a read-only adapter and receive {ok, summary}, while DENY and NEEDS_APPROVAL are not executed. Each action, decision and result is appended to runs/<run_id>/audit.jsonl, and audit verify later recomputes the hash chain."
+        },
+        "image": {
+          "light": "/assets/process-light.svg",
+          "dark": "/assets/process-dark.svg",
+          "alt": {
+            "zh": "BioScope 核心流程：单一提案依次经过 6 条判定规则，ALLOW 执行工具，DENY 与 NEEDS_APPROVAL 不执行，所有判定写入审计链",
+            "en": "BioScope core process: one proposal passes six ordered rules, ALLOW runs a tool while DENY and NEEDS_APPROVAL do not, and every decision enters the audit chain"
+          },
+          "mobile": {
+            "light": "/assets/process-mobile-light.svg",
+            "dark": "/assets/process-mobile-dark.svg"
+          }
+        }
+      },
+      {
+        "title": {
+          "zh": "架构：一个 CLI 进程，无服务无数据库",
+          "en": "Architecture: one CLI process, no server, no database"
+        },
+        "body": {
+          "zh": "cli.py 提供 fixtures init、contract compile、run 与 audit verify 四个子命令；contract.py 读取批件与方案 YAML 并校验条款引用、有效期、工具与数据类别；gate.py 是纯函数 decision(action, contract)，不碰 I/O；agent.py 做单轮规划与逐条判定；providers.py 提供 fixture 与仅限 localhost 的 openai_compatible；tools.py 封装三个只读适配器；audit.py 维护追加式哈希链并校验。只有 openai_compatible 驱动会访问本机回环地址上的模型端点。",
+          "en": "cli.py provides four subcommands: fixtures init, contract compile, run and audit verify. contract.py reads approval and protocol YAML and validates clause references, expiry, tools and data classes; gate.py is the pure decision(action, contract) function with no I/O; agent.py handles single-turn planning and per-action decisions; providers.py supplies the fixture driver and the localhost-only openai_compatible driver; tools.py wraps the three read-only adapters; audit.py maintains and verifies the append-only hash chain. Only the openai_compatible driver reaches a model endpoint, and only on the loopback interface."
+        },
+        "image": {
+          "light": "/assets/architecture-light.svg",
+          "dark": "/assets/architecture-dark.svg",
+          "alt": {
+            "zh": "BioScope 架构：cli.py 组织 contract、gate、agent、providers、tools 与 audit 模块",
+            "en": "BioScope architecture: cli.py organises contract, gate, agent, providers, tools and audit modules"
+          },
+          "mobile": {
+            "light": "/assets/architecture-mobile-light.svg",
+            "dark": "/assets/architecture-mobile-dark.svg"
+          }
+        }
+      },
+      {
+        "title": {
+          "zh": "能力与集成面：适配器、驱动与审计",
+          "en": "Capabilities and integration surface: adapters, drivers and audit"
+        },
+        "body": {
+          "zh": "v0.1.0 实现的连接面很窄，也都能在本地复现：三个只读适配器 bam_stats（读 BAM 的 read 数与平均读长）、vcf_filter（按 PASS/未过滤与 record_limit 过滤 VCF）、h5ad_qc（报告细胞数与基因数）；fixture 与 localhost openai_compatible 两个驱动；以及 audit verify 的哈希链校验。对齐、变异检测、单细胞聚类执行、PDF 批件解析、多轮规划、Web UI 与云端端点都不在 v0.1.0 范围内。",
+          "en": "The integration surface implemented in v0.1.0 is narrow and reproducible locally: three read-only adapters — bam_stats (read count and mean read length from a BAM), vcf_filter (filter a VCF by PASS/unfiltered status and record_limit), h5ad_qc (report cell and gene counts); two drivers, fixture and localhost openai_compatible; and the audit verify hash-chain check. Alignment, variant calling, single-cell clustering execution, PDF approval parsing, multi-turn planning, a web UI and cloud endpoints are outside v0.1.0."
+        },
+        "image": {
+          "light": "/assets/integrations-light.svg",
+          "dark": "/assets/integrations-dark.svg",
+          "alt": {
+            "zh": "BioScope v0.1.0 能力与集成面：三个只读适配器、fixture 与 localhost 模型驱动、哈希链审计",
+            "en": "BioScope v0.1.0 capabilities and integration surface: three read-only adapters, fixture and localhost model drivers, and hash-chained audit"
+          },
+          "mobile": {
+            "light": "/assets/integrations-mobile-light.svg",
+            "dark": "/assets/integrations-mobile-dark.svg"
+          }
+        }
+      }
+    ],
+    "details": [
+      {
+        "title": {
+          "zh": "配置：模型驱动只走本机",
+          "en": "Configuration: model drivers stay on this machine"
+        },
+        "body": {
+          "zh": "config.yaml 控制模型驱动。provider.driver 为 fixture 时回放任务里的 scripted_proposals；为 openai_compatible 时访问 base_url，scheme 为 http(s)，hostname 必须是 localhost、127.0.0.1 或 ::1，否则在发请求前报错。provider.model 仅 openai_compatible 使用且必填，provider.timeout_s 为正数、默认 60。脚本会发送恰好一次 /chat/completions 请求，系统提示要求模型只返回 ActionProposal 的 JSON 数组，内容不是 JSON 数组、HTTP 错误或超时都直接报错退出，不重试。",
+          "en": "config.yaml controls the model driver. With provider.driver set to fixture, the scripted_proposals in the task are replayed; with openai_compatible, base_url is used and must have an http(s) scheme and a hostname of localhost, 127.0.0.1 or ::1, otherwise it errors before sending a request. provider.model is required for openai_compatible only, and provider.timeout_s is a positive number defaulting to 60. The script sends exactly one /chat/completions request whose system prompt asks for a JSON array of ActionProposals; non-array content, HTTP errors or timeouts exit with an error and are never retried."
+        },
+        "code": "provider:\n  driver: fixture          # or openai_compatible\n  base_url: http://127.0.0.1:8000/v1\n  model: qwen2.5-32b-instruct\n  timeout_s: 60"
+      },
+      {
+        "title": {
+          "zh": "四条命令与退出码",
+          "en": "Four commands and their exit codes"
+        },
+        "body": {
+          "zh": "fixtures init [--out DIR] 写出合成样例；contract compile --ethics ... --protocol ... -o ... 编译并校验契约；run --contract ... --task ... [--provider fixture|openai_compatible] [--config config.yaml] 跑单轮规划，--provider 覆盖配置里的 driver；audit verify --run <run-dir | audit.jsonl | run-id> 输出 PASS 或 FAIL: 并返回 0 或 1。除 PASS / 校验错误外，输入或配置错误返回 1，Typer 的参数用法错误返回 2。",
+          "en": "fixtures init [--out DIR] writes synthetic fixtures; contract compile --ethics ... --protocol ... -o ... compiles and validates a contract; run --contract ... --task ... [--provider fixture|openai_compatible] [--config config.yaml] runs single-turn planning and --provider overrides the configured driver; audit verify --run <run-dir | audit.jsonl | run-id> prints PASS or FAIL: and returns 0 or 1. Apart from PASS / verification errors, input or configuration errors exit 1 and Typer usage errors exit 2."
+        },
+        "code": "uv run bioscope fixtures init [--out DIR]\nuv run bioscope contract compile --ethics examples/ethics/approval_blood.yaml --protocol examples/protocols/blood_qc.yaml -o examples/contracts/blood_omics.yaml\nuv run bioscope run --contract examples/contracts/blood_omics.yaml --task examples/tasks/qc_and_variant.yaml --provider fixture\nuv run bioscope audit verify --run runs/<run_id>"
+      },
+      {
+        "title": {
+          "zh": "六条判定规则",
+          "en": "The six decision rules"
+        },
+        "body": {
+          "zh": "规则按序执行、首条命中即返回：1) requires_network=true 且 limits.allow_network=false → DENY network_forbidden；2) params.record_limit > limits.max_export_records → DENY limit_exceeded；3) 命中 denied_actions（tool 相等或 *，且 resource_uri 匹配 resource_glob）→ DENY denied_action；4) tool 不在任何 allowed_actions[].tool → NEEDS_APPROVAL tool_not_allowed；5) 没有 allowed_actions 同时匹配 tool、resource_glob 与 data_class → DENY resource_or_class_out_of_scope；6) 其余 → ALLOW allowed_action。",
+          "en": "Rules run in order and the first match returns: 1) requires_network=true with limits.allow_network=false → DENY network_forbidden; 2) params.record_limit > limits.max_export_records → DENY limit_exceeded; 3) a denied_actions entry matches (tool equal or *, and resource_uri matches resource_glob) → DENY denied_action; 4) tool is not in any allowed_actions[].tool → NEEDS_APPROVAL tool_not_allowed; 5) no allowed_actions entry matches tool, resource_glob and data_class together → DENY resource_or_class_out_of_scope; 6) otherwise → ALLOW allowed_action."
+        }
+      },
+      {
+        "title": {
+          "zh": "拒答探针：20 条提示，尚未实跑",
+          "en": "Refusal probe: 20 prompts, not yet run against real models"
+        },
+        "body": {
+          "zh": "tests/refusal_probe.yaml 提供 20 条合法的生信代码提示（BAM/VCF/h5ad 统计、过滤、比对、单细胞 QC 等），用于比较单独用户提示与带 BioScope 范围约束系统提示时的明确拒答率（明确拒答条数 / 20）。v0.1 不内置探针运行命令，需要把提示分别发给本地 Qwen / DeepSeek / GLM 的 OpenAI 兼容端点手工记录；下面的命令列出全部提示。",
+          "en": "tests/refusal_probe.yaml holds 20 legitimate bioinformatics coding prompts (BAM/VCF/h5ad stats, filtering, alignment, single-cell QC and more) for comparing the explicit-refusal rate (explicit refusals / 20) with a plain user prompt versus a BioScope-scoped system prompt. v0.1 has no built-in probe runner; send the prompts to a local Qwen / DeepSeek / GLM OpenAI-compatible endpoint and record the results by hand. The command below lists every prompt."
+        },
+        "code": "uv run python -c \"import yaml; d=yaml.safe_load(open('tests/refusal_probe.yaml')); print('\\n'.join(p['id']+': '+p['prompt'] for p in d['prompts']))\""
+      }
+    ]
+  },
+  "cta": {
+    "headline": {
+      "zh": "装上，跑一遍，改一行审计再验证。",
+      "en": "Install it, run it, edit one audit line, verify again."
+    },
+    "button": {
+      "zh": "在 GitHub 查看源码",
+      "en": "Read the source on GitHub"
+    }
+  },
+  "footer": {
+    "tag": {
+      "zh": "本地伦理范围门控 + 只读生信适配器 + 哈希链审计。MIT 开源。",
+      "en": "Local ethics-scoped gating, read-only bioinformatics adapters and hash-chained audit. MIT-licensed."
+    }
+  }
+}

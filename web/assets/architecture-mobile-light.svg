@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="900" viewBox="0 0 720 900" role="img" aria-labelledby="t d" data-palette="9ee656-6ae76e-ecf6ac-4059ee718fab">
+  <title id="t">BioScope architecture</title>
+  <desc id="d">Blueprint of real modules: cli.py drives contract.py, gate.py, agent.py, providers.py, tools.py and audit.py; only ALLOW actions reach the read-only adapters.</desc>
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="42%" r="78%">
+      <stop offset="0%" stop-color="#fcfef9"/>
+      <stop offset="100%" stop-color="#f8fdf3"/>
+    </radialGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#587f30"/>
+      <stop offset="55%" stop-color="#3c833f"/>
+      <stop offset="100%" stop-color="#737754"/>
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#587f30"/>
+      <stop offset="100%" stop-color="#3c833f"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2f7cb" stroke-width="1" opacity=".38"/>
+    </pattern>
+    <filter id="glow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#63796a"/>
+    </marker>
+    <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#587f30"/>
+    </marker>
+  </defs>
+  <style>
+    .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;Noto Sans SC&quot;, sans-serif; fill: #1d2a1c; }
+    .mono { font-family: ui-monospace, &quot;SF Mono&quot;, Menlo, Consolas, monospace; fill: #1d2a1c; }
+    .muted { fill: #63796a; }
+    .box { fill: #fafef7; stroke: #e2f7cb; stroke-width: 1.5; }
+    .box-accent { fill: #fafef7; stroke: #587f30; stroke-width: 2; }
+    .panel { fill: #f8fdf3; stroke: #e2f7cb; stroke-width: 1.4; }
+    .pill { fill: #fafef7; stroke: #e2f7cb; stroke-width: 1.2; }
+    .flow { stroke: #e2f7cb; stroke-width: 2; fill: none; }
+    .flow-accent { stroke: url(#lineGrad); stroke-width: 2.6; fill: none; }
+    .pulse { stroke: #587f30; stroke-width: 2.2; fill: none; stroke-dasharray: 8 16; animation: dash 2.8s linear infinite; }
+    .pulse-slow { stroke: #3c833f; stroke-width: 2; fill: none; stroke-dasharray: 6 18; animation: dash 4.4s linear infinite; }
+    .orbit { fill: none; stroke: #e2f7cb; stroke-width: 1.5; stroke-dasharray: 5 10; }
+    .orbit-pulse { fill: none; stroke: #587f30; stroke-width: 2; stroke-dasharray: 10 26; animation: dash 5.5s linear infinite; opacity: .85; }
+    .float { animation: float 6s ease-in-out infinite; }
+    .float2 { animation: float 7s ease-in-out infinite 1.2s; }
+    .drift { animation: drift 8s ease-in-out infinite; }
+    .drift2 { animation: drift 10s ease-in-out infinite 1.8s; }
+    .glow { filter: url(#glow); }
+    @keyframes dash { to { stroke-dashoffset: -48; } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes drift { 0%, 100% { opacity: .25; transform: translateX(0); } 50% { opacity: .85; transform: translateX(14px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <rect width="720" height="900" fill="url(#bgGrad)"/>
+  <rect width="720" height="900" fill="url(#grid)"/>
+<text x="40" y="54" class="sans" text-anchor="start" fill="url(#textGrad)" style="font-size:26px;font-weight:750;">BioScope architecture</text>
+<text x="40" y="82" class="mono" text-anchor="start" fill="#63796a" style="font-size:12.5px;font-weight:400;">One CLI process · pure gate · hash-chained audit</text>
+<text x="40" y="112" class="mono" text-anchor="start" fill="#587f30" style="font-size:11.5px;font-weight:650;">INPUTS</text>
+<rect x="40" y="126" width="310" height="50" rx="12" class="box"/>
+<text x="56" y="147" class="mono" text-anchor="start" style="font-size:12.5px;font-weight:650;">ethics approval</text>
+<text x="56" y="164" class="sans" text-anchor="start" fill="#63796a" style="font-size:10.5px;font-weight:400;">YAML</text>
+<rect x="370" y="126" width="310" height="50" rx="12" class="box"/>
+<text x="386" y="147" class="mono" text-anchor="start" style="font-size:12.5px;font-weight:650;">protocol</text>
+<text x="386" y="164" class="sans" text-anchor="start" fill="#63796a" style="font-size:10.5px;font-weight:400;">YAML</text>
+<rect x="40" y="188" width="310" height="50" rx="12" class="box"/>
+<text x="56" y="209" class="mono" text-anchor="start" style="font-size:12.5px;font-weight:650;">task</text>
+<text x="56" y="226" class="sans" text-anchor="start" fill="#63796a" style="font-size:10.5px;font-weight:400;">goal + proposals</text>
+<rect x="370" y="188" width="310" height="50" rx="12" class="box"/>
+<text x="386" y="209" class="mono" text-anchor="start" style="font-size:12.5px;font-weight:650;">config.yaml</text>
+<text x="386" y="226" class="sans" text-anchor="start" fill="#63796a" style="font-size:10.5px;font-weight:400;">driver</text>
+<text x="40" y="300" class="mono" text-anchor="start" fill="#587f30" style="font-size:11.5px;font-weight:650;">CORE</text>
+<rect x="40" y="314" width="310" height="50" rx="12" class="box"/>
+<text x="56" y="335" class="mono" text-anchor="start" style="font-size:12.5px;font-weight:650;">cli.py</text>
+<text x="56" y="352" class="sans" text-anchor="start" fill="#63796a" style="font-size:10.5px;font-weight:400;">subcommands</text>
+<rect x="370" y="314" width="310" height="50" rx="12" class="box"/>
+<text x="386" y="335" class="mono" text-anchor="start" style="font-size:12.5px;font-weight:650;">contract.py</text>
+<text x="386" y="352" class="sans" text-anchor="start" fill="#63796a" style="font-size:10.5px;font-weight:400;">compile</text>
+<rect x="40" y="376" width="310" height="50" rx="12" class="box-accent"/>
+<text x="56" y="397" class="mono" text-anchor="start" style="font-size:12.5px;font-weight:650;">gate.py</text>
+<text x="56" y="414" class="sans" text-anchor="start" fill="#63796a" style="font-size:10.5px;font-weight:400;">6 rules, pure</text>
+<rect x="370" y="376" width="310" height="50" rx="12" class="box"/>
+<text x="386" y="397" class="mono" text-anchor="start" style="font-size:12.5px;font-weight:650;">agent.py</text>
+<text x="386" y="414" class="sans" text-anchor="start" fill="#63796a" style="font-size:10.5px;font-weight:400;">single-turn</text>
+<rect x="40" y="438" width="310" height="50" rx="12" class="box"/>
+<text x="56" y="459" class="mono" text-anchor="start" style="font-size:12.5px;font-weight:650;">providers.py</text>
+<text x="56" y="476" class="sans" text-anchor="start" fill="#63796a" style="font-size:10.5px;font-weight:400;">fixture | localhost</text>
+<text x="40" y="610" class="mono" text-anchor="start" fill="#587f30" style="font-size:11.5px;font-weight:650;">EXECUTION</text>
+<rect x="40" y="624" width="310" height="50" rx="12" class="box"/>
+<text x="56" y="645" class="mono" text-anchor="start" style="font-size:12.5px;font-weight:650;">tools.py</text>
+<text x="56" y="662" class="sans" text-anchor="start" fill="#63796a" style="font-size:10.5px;font-weight:400;">bam_stats · vcf_filter · h5ad_qc</text>
+<rect x="370" y="624" width="310" height="50" rx="12" class="box"/>
+<text x="386" y="645" class="mono" text-anchor="start" style="font-size:12.5px;font-weight:650;">audit.py</text>
+<text x="386" y="662" class="sans" text-anchor="start" fill="#63796a" style="font-size:10.5px;font-weight:400;">append + verify</text>
+<text x="40" y="770" class="mono" text-anchor="start" fill="#587f30" style="font-size:11.5px;font-weight:650;">OUTPUT</text>
+<rect x="40" y="784" width="310" height="50" rx="12" class="box"/>
+<text x="56" y="805" class="mono" text-anchor="start" style="font-size:12.5px;font-weight:650;">runs/&lt;run_id&gt;/</text>
+<text x="56" y="822" class="sans" text-anchor="start" fill="#63796a" style="font-size:10.5px;font-weight:400;">audit.jsonl · filtered.vcf</text>
+<text x="40" y="862" class="sans" text-anchor="start" fill="#63796a" style="font-size:11.5px;font-weight:500;">DENY / NEEDS_APPROVAL never execute; all decisions are audited.</text>
+<path d="M 360 280 L 360 300" class="flow-accent" marker-end="url(#arrowAccent)"/>
+<path d="M 360 600 L 360 610" class="flow-accent" marker-end="url(#arrowAccent)"/>
+<path d="M 360 750 L 360 770" class="flow-accent" marker-end="url(#arrowAccent)"/>
+</svg>
